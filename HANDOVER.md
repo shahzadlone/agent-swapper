@@ -57,11 +57,12 @@ Governing instructions, in order:
 
 ## 4. CURRENT STATE
 
-- The last commit verified before this note was written is `49f27b3`, clean and
-  equal to `origin/main`, with the full pipeline green in run
-  [45753765535](https://github.com/shahzadlone/agent-swapper/actions/runs/45753765535),
-  18/18 jobs. Every later commit that only touches this note or other Markdown
-  carries no code change; check its own run before citing the tree.
+- The last commit verified against the full pipeline is `d5132e2`, clean and
+  equal to `origin/main`, green in run
+  [47113612337](https://github.com/shahzadlone/agent-swapper/actions/runs/47113612337),
+  18/18 jobs. Earlier `49f27b3` was green in 45753765535 with the same code.
+  Every later commit that only touches this note or other Markdown carries no
+  code change; check its own run before citing the tree.
 - Durable settlement is accepted by independent review (`audit-sol62`, four
   rounds) and qualified on the hosted path: `tools/check_linux_settlement.py`
   plus nine unit tests run inside the `installation lifecycle` step of both
@@ -158,7 +159,8 @@ Governing instructions, in order:
 
 ## 8. EVIDENCE AND VERIFICATION
 
-- Green full pipelines: 45753765535 (`49f27b3`), 45750693378 (`6461bab`),
+- Green full pipelines: 47113612337 (`d5132e2`), 45753765535 (`49f27b3`),
+  45750693378 (`6461bab`),
   45748062334 (`34d054c`), 45742793962 (`82cf291`).
 - Settlement controls green inside `installation lifecycle`: 45726621377,
   45727788440, 45731148939, 45742793962, and both `linux-manager-evidence` legs
@@ -1402,6 +1404,17 @@ apart from heading depth and link rebasing from `docs/` to the repository root.
 `49f27b3` records what a fresh checkout needs (toolchain from
 `rust-toolchain.toml`, the `setpriv` prefix is local convention, hosted-only
 fixtures need root and systemd) and is green in run 45753765535.
+
+Pushing the note then turned the `dependencies` job red with no code change:
+`pin-project-lite 0.2.17` had been yanked and the advisory database had gained
+`RUSTSEC-2026-0620` for `curve25519-dalek 4.1.3`. The lockfile now selects
+`pin-project-lite 0.2.19` in both the workspace and
+`tools/linux-manager-evaluation`, and the advisory is accepted only for the
+X25519 path its own text exempts, with `ed25519-dalek` banned and the removal
+condition recorded in `docs/dependencies.md`. That work is `ed47ef2` and
+`d5132e2`; the second was needed because the isolated observer workspace keeps
+its own lockfile and its audit ran after the workspace one passed. Run
+47113612337 is the first green run after both.
 
 The workspace target was cleaned at the end of the session (4.1 GiB, after
 9.6 GiB earlier), `/tmp` was 95% full with other sessions' scratch on that
