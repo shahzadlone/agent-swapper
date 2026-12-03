@@ -118,7 +118,31 @@ Two narrowly scoped unmaintained-package notices are accepted in `deny.toml`:
   compiler is pinned; future Rust upgrades must address its compatibility warning.
   [Advisory](https://rustsec.org/advisories/RUSTSEC-2026-0173.html).
 
-These are maintenance exceptions, not accepted cryptographic vulnerabilities.
+`deny.toml` also accepts one cryptographic advisory, `RUSTSEC-2026-0620`, because
+it does not reach this project's use of the affected crate:
+
+- `curve25519-dalek 4.1.3` is reached only through `age 0.11.3` ->
+  `x25519-dalek 2.0.1`, which exercises X25519 x-only scalar multiplication. The
+  advisory states that x-only multiplication is unaffected; the fault is in the
+  Edwards and Ristretto scalar multiplication of the AVX-512 backend.
+- No Edwards or Ristretto consumer exists: `ed25519-dalek` is absent from the
+  locked graph, and `deny.toml` now refuses it outright so a future dependency
+  cannot introduce one silently under this exception.
+- On `4.0.0-4.1.3` that backend needs a nightly compiler plus runtime AVX-512
+  selection. `rust-toolchain.toml` pins stable 1.98.0 and every CI job installs
+  it, so the affected code path is not compiled.
+- No fixed `4.x` release exists. The patched `curve25519-dalek 5.1.0` arrives only
+  with `x25519-dalek 3`, which `age 0.13.0` requires; that age release also pulls
+  the HPKE/P-256 graph and with it `crypto-bigint 0.5.5` from
+  `RUSTSEC-2026-0387`, which is worse and is why 0.12.1 was rejected above.
+
+Remove the exception when an age release reaches `curve25519-dalek 5.1.0` without
+reintroducing `RUSTSEC-2026-0387`; revisit it if anything adds an Edwards or
+Ristretto operation, or if the workspace adopts a nightly compiler.
+
+These are maintenance exceptions for the two macros and a non-reachable
+cryptographic backend; none of them accepts an affected operation on this
+project's inputs.
 Wrapper restrictions in `deny.toml` reject a new direct or runtime dependency
 path to these packages; only the reviewed translation-macro chain is allowed.
 Remove them when the translation dependency chain is maintained without adding

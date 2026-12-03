@@ -75,6 +75,13 @@ Governing instructions, in order:
   control for a pathname redirected under an untouched inode.
 - Restart recovery is closed by decision, not by code; the argument and the
   untestable windows are in `docs/linux-restart-recovery.md`.
+- The dependency audit needed one fix and one new exception after the advisory
+  database moved: `pin-project-lite` was yanked at `0.2.17` and is now `0.2.19`,
+  and `RUSTSEC-2026-0620` (`curve25519-dalek 4.1.3`, reached only as
+  `x25519-dalek`'s X25519 backend) is recorded in `deny.toml` with its
+  non-reachability argument in `docs/dependencies.md`, together with a `bans`
+  entry that refuses `ed25519-dalek` so the exception cannot silently widen.
+  `cargo deny --locked check` passes locally.
 - Locally, 43 hosted-only tests stay ignored; the workspace reports 29
   `test result: ok` blocks. The workspace target was cleaned twice (9.6 GiB,
   then 4.1 GiB); `target/` is absent.
@@ -104,6 +111,10 @@ Governing instructions, in order:
 - Restart recovery resolved by decision (`docs/linux-restart-recovery.md`): no
   `RecoveredService`, no `recover_linux_scope`, no schema-10 event; operator
   attestation is the only supported path.
+- Dependency audit (`docs/dependencies.md`): the yanked `pin-project-lite` was
+  updated, and the new `curve25519-dalek` advisory was accepted only for the
+  X25519 x-only path that its own text exempts, with `ed25519-dalek` banned and
+  the removal condition written down.
 - Build hygiene: workspace target cleaned at each checkpoint; 9.6 GiB and later
   4.1 GiB reclaimed, no shared caches touched.
 
@@ -156,6 +167,9 @@ Governing instructions, in order:
   45748062334, 45753765535 (`Evaluate fixed-user socket activation` step).
 - The pass proves post-intent settlement on the hosted path; it does not prove
   the specific `ENOENT` transition, which no harness can force there.
+- Dependency audit: `cargo +1.98.0 deny --locked check` (cargo-deny 0.20.2) is
+  green on the resulting lockfile; run it before touching `Cargo.lock`,
+  `deny.toml` or anything in the `age` dependency chain.
 - Local reproduction of the newest control:
   `cargo test -p agentswapper-linux-runtime installed_socket` (2 tests).
 

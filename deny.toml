@@ -4,6 +4,7 @@ yanked = "deny"
 ignore = [
     { id = "RUSTSEC-2026-0374", reason = "basic-toml is used by age's i18n-config build-time translation macros on checked-in crate metadata only; unmaintained notice, not a vulnerability. See docs/dependencies.md." },
     { id = "RUSTSEC-2026-0173", reason = "proc-macro-error2 is used by age 0.11.3 translation macros during compilation only; unmaintained notice, not a vulnerability. Toolchain is pinned. See docs/dependencies.md." },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 reaches this project only as x25519-dalek's X25519 backend, which the advisory exempts; the affected Edwards/Ristretto AVX-512 backend needs a nightly compiler and is unreachable from the pinned stable toolchain; no 4.x fix exists and age 0.13 would reintroduce RUSTSEC-2026-0387. See docs/dependencies.md." },
 ]
 
 [licenses]
@@ -22,6 +23,9 @@ allow = ["MPL-2.0"]
 multiple-versions = "warn"
 wildcards = "deny"
 deny = [
+    # The RUSTSEC-2026-0620 exception above is only sound while no Edwards or
+    # Ristretto consumer exists; ed25519-dalek would introduce one.
+    { crate = "ed25519-dalek" },
     { crate = "basic-toml", wrappers = ["i18n-config"] },
     { crate = "i18n-config", wrappers = ["i18n-embed-fl", "i18n-embed-impl"] },
     { crate = "proc-macro-error2", wrappers = ["i18n-embed-fl"] },
