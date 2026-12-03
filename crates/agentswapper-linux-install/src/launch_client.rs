@@ -55,7 +55,7 @@ fn require(ok: bool, message: &str) -> io::Result<()> {
 /// closure order. The 2026-11-25 review of the restart-recovery groundwork
 /// changed two of them: the intent and the scope binding commit in one
 /// transaction, and the exit is optional so a failed launch settles its run.
-/// `docs/continuation.md` records that delta.
+/// The `HANDOVER.md` session log records that delta.
 pub trait Journal {
     fn confirm_intent(&self, invocation: &str, nonce: &str, key: ServiceKey) -> io::Result<()>;
     fn observe_spawn(&self, invocation: &str, child: u32) -> io::Result<()>;

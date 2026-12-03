@@ -7,7 +7,8 @@ unless the user explicitly requests them. Run checkpoint checks on `main` and
 record the tested commit; incomplete release features stay disabled until their
 required evidence is complete.
 
-When resuming after the requested shutdown, read `docs/continuation.md` first.
+When resuming, read `HANDOVER.md` first: it carries the current state, the
+constraints that govern the remaining work, and the evidence for each claim.
 
 ## Rust build cleanup (required)
 

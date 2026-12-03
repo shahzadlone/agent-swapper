@@ -3,7 +3,7 @@
 > Historical fixture record. This page describes the provider-free evaluation
 > fixture. Its topology was ported into the production launch path on
 > 2026-11-25 (see [managed terminal relay](linux-managed-terminal-relay.md) and
-> the [2026-11-25 continuation section](continuation.md)). The test counts, run
+> the [2026-11-25 session log section](../HANDOVER.md#session-continuation-2026-11-25-production-job-control)). The test counts, run
 > numbers and open gates below are historical evidence of the fixture, not
 > statements about the production channel.
 
@@ -185,7 +185,7 @@ regrouped descendants. Of that integration list, only the arbitrary target
 signal policy remains: the caller-facing relay, outer-shell restoration,
 redirected streams and continued execution after handover all exist in
 production now (see [managed terminal relay](linux-managed-terminal-relay.md)
-and the [2026-11-25 continuation section](continuation.md)). The separate
+and the [2026-11-25 session log section](../HANDOVER.md#session-continuation-2026-11-25-production-job-control)). The separate
 [outer-terminal component](linux-outer-terminal.md) qualifies modes and shell
 job control without attaching a provider. An EIO observation alone does not
 establish retirement of every writer or safe subscription reuse.

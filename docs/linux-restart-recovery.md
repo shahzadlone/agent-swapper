@@ -154,4 +154,4 @@ in-memory values are not serializable and cannot be rebuilt
 are in `crates/agentswapper-linux-guardian/src/linux/launch.rs`;
 `invocation::retired` answers a negative for identifiers it is given
 (`crates/agentswapper-linux-manager/src/invocation.rs`). The review that
-reached this conclusion is recorded in `docs/continuation.md`.
+reached this conclusion is recorded in the [session log](../HANDOVER.md).

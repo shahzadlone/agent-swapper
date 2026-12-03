@@ -82,7 +82,7 @@ pub use live::PendingLinuxScope;
 
 /// The live linux-scope association surface, promoted to the reviewed
 /// production API by the 2026-11-22 independent review of the Journal seam
-/// (recorded in docs/continuation.md). The feature gate keeps the manager
+/// (recorded in the HANDOVER.md session log). The feature gate keeps the manager
 /// dependency out of core's default graph; enabling it is the session
 /// helper's production composition, not a relaxation.
 #[cfg(all(target_os = "linux", feature = "linux-journal-qualification"))]

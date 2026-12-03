@@ -1,10 +1,225 @@
-# Shutdown checkpoint: 2026-11-03
+# HANDOVER
+
+Task handover note, kept at the repository root so
+`aswp handover pack --input HANDOVER.md` can encrypt it for a receiving agent
+(see [manual encrypted handover](docs/handover.md), which documents the feature).
+`AGENTS.md` points here first. The note must stay under the 256 KiB source-note
+limit; it is currently about 80 KiB. `13. SESSION LOG` is the chronological
+record and holds the evidence behind every claim here.
+
+## 1. THE ORIGINAL TASK
+
+Keep AgentSwapper's release hardening honest and finish the Linux managed-launch
+composition without inventing guarantees: a task started under manager-established
+authority must either settle durably and auditably or fail without leaving an
+unresolved run, and every containment claim must match what a control actually
+proves. The product goal is unchanged: switch coding agents without losing the
+task's goal, decisions, constraints or next action.
+
+The work resumed on 2026-11-20 after a requested shutdown with the endpoint
+connection and race controls unqualified, and continued through settlement
+review, restart-recovery assessment, and the endpoint-path replacement gate now
+closed. This note replaces `docs/continuation.md`, which held the same log.
+
+## 2. THE GOAL AND THE GOVERNING INSTRUCTIONS
+
+Goal: complete the provider-free qualification of the Linux managed launch -
+production helper/guardian/shim installation, the real launcher composition,
+installation/update/removal with active-generation preservation - and keep
+settlement, custody and containment claims supported by hosted controls.
+
+Governing instructions, in order:
+
+- `AGENTS.md` (root): work on `main`, conventional commits, no feature branches
+  or worktrees, no `git stash`, build-artifact cleanup at checkpoints.
+- `CONTRIBUTING.md`: review expectations and what counts as qualifying evidence.
+- The per-area policy pages are normative for their area: a guarantee is not
+  restated in code or prose without the control that proves it.
+
+## 3. HARD CONSTRAINTS
+
+- Provider-free until the user says otherwise: do not ask for credentials and do
+  not start real-provider qualification unprompted.
+- Evidence is a hosted run id or a locally passing control. An unproven claim is
+  withdrawn, not softened. Raw CI logs are unreachable (403), so evidence comes
+  from the unauthenticated runs/jobs API and per-step conclusions.
+- A control must fail for the right reason: assert the exact refusal, the exact
+  journal delta, the absent observation and reuse afterwards. Never add a
+  sleeping wait to manufacture an ordering.
+- Rust gates: `fmt --check`, `clippy --workspace --all-targets -D warnings`,
+  `test --workspace`; `#![forbid(unsafe_code)]`; production code does not unwrap
+  or expect, test modules carry `#![allow(clippy::unwrap_used)]`.
+- Sub-agents review read-only; the dispatcher commits and pushes.
+- Restart recovery stays unimplemented until a reviewed provenance design
+  exists; `aswp recover RUN --confirm-stopped` records attestation, not proof.
+- Never `cargo clean` a shared or unknown target directory, and never interrupt
+  another session's build.
+
+## 4. CURRENT STATE
+
+- The last commit verified before this note was written is `49f27b3`, clean and
+  equal to `origin/main`, with the full pipeline green in run
+  [45753765535](https://github.com/shahzadlone/agent-swapper/actions/runs/45753765535),
+  18/18 jobs. Every later commit that only touches this note or other Markdown
+  carries no code change; check its own run before citing the tree.
+- Durable settlement is accepted by independent review (`audit-sol62`, four
+  rounds) and qualified on the hosted path: `tools/check_linux_settlement.py`
+  plus nine unit tests run inside the `installation lifecycle` step of both
+  `linux-manager-evidence` legs, green in runs 45726621377 (`725de95`),
+  45727788440 (`9db2c94`), 45731148939 (`00030a1`) and 45742793962 (`82cf291`).
+- The endpoint-path replacement gate is closed. Hosted controls cover the
+  endpoint with a bind-mounted live impostor socket while the retained inode and
+  its metadata stay untouched (`pinned`, `replaced`, `validated`, `connected`
+  phases in `Evaluate fixed-user socket activation`), green on Ubuntu 22.04 and
+  24.04 in runs 45748062334 and 45753765535. `bffbecf` adds the ordinary unit
+  control for a pathname redirected under an untouched inode.
+- Restart recovery is closed by decision, not by code; the argument and the
+  untestable windows are in `docs/linux-restart-recovery.md`.
+- Locally, 43 hosted-only tests stay ignored; the workspace reports 29
+  `test result: ok` blocks. The workspace target was cleaned twice (9.6 GiB,
+  then 4.1 GiB); `target/` is absent.
+- The managed-launch production composition is still disabled for users and
+  releases: only the experimental `aswp managed-launch` entry exists, and hosted
+  CI drives it end to end.
+
+## 5. WORK COMPLETED
+
+- Settlement: intent and scope bind atomically (`Store::begin_linux_run`); every
+  post-intent failure settles; `retry_audit` adds no authority; the adapter
+  derives the invocation from the bound `ServiceIdentity`, refuses a foreign
+  receipt before consuming pending authority (restoring it), refuses a second
+  intent, and answers `Ok(false)` when already resolved. Commits `6f1a621`
+  through `725de95`.
+- Settlement qualification and its documentation corrections (`9db2c94`,
+  `00030a1`, `82cf291`): lost-acknowledgement wording, adapter token versus
+  Store scope identity, "retains invocation-bound state", only the durable
+  binding outliving the client, bind authenticating the launch rather than
+  history, provenance defined as any record the user cannot write held by
+  another identity bound to the run and launch, and the superseded
+  "Authenticated restart recovery" item.
+- Endpoint-path adversarial coverage: hosted bind-mount impostor controls
+  (`56ae933`, re-qualified at `82cf291` and later) plus the unit-level redirect
+  control (`bffbecf`), with the decision recorded in
+  `docs/linux-socket-policy.md`.
+- Restart recovery resolved by decision (`docs/linux-restart-recovery.md`): no
+  `RecoveredService`, no `recover_linux_scope`, no schema-10 event; operator
+  attestation is the only supported path.
+- Build hygiene: workspace target cleaned at each checkpoint; 9.6 GiB and later
+  4.1 GiB reclaimed, no shared caches touched.
+
+## 6. UNFINISHED WORK
+
+1. Production helper, guardian and shim installation, and the real launcher
+   composition; then installation/update/removal with active-generation
+   preservation (`docs/linux-socket-policy.md`,
+   `docs/linux-production-integration.md`). This is the remaining Linux work
+   that is neither a credential gate nor a release gate.
+2. Namespace-origin implementation review: returned a classifier refusal with
+   no usable audit. Not approval, and not to be resubmitted to bypass it.
+3. Real-provider cells (14 deferred) - blocked on the user's decision.
+4. Windows and macOS containment beyond the recorded Windows Job observations;
+   gents runtime ownership and cross-engine replay; quota/fallback; release
+   packaging, signing, notarization, and any public release
+   (`docs/release-candidates.md`).
+5. Doctor and recovery wording: an orphaned run is a candidate for attestation
+   and nothing changes automatically. Automatic switching remains unimplemented
+   by design.
+
+## 7. NEXT STEPS
+
+1. Start with item 1 of `6. UNFINISHED WORK`: design the production
+   helper/guardian/shim installation and the fresh CLI entry composition, keeping
+   the experimental `managed-launch` entry as the qualified path until the
+   production one has its own hosted evidence.
+2. Before touching settlement or socket code, re-read the invariants in the
+   2026-11-26 session-log section; they are what the reviews settled.
+3. Verify locally with `cargo +1.98.0 fmt --all --check`,
+   `cargo +1.98.0 clippy --locked --workspace --all-targets -- -D warnings`,
+   `cargo +1.98.0 test --locked --workspace`, and
+   `python3 -m unittest discover -s tools -p 'test_*.py'`; the toolchain comes
+   from `rust-toolchain.toml`.
+4. After pushing, confirm the run for that commit through
+   `https://api.github.com/repos/shahzadlone/agent-swapper/actions/runs` and its
+   `/jobs` endpoint, and record the run id next to the claim it supports.
+5. Dispatch an independent review for settlement, socket or identity changes
+   before calling them done; ask the user before anything needing credentials,
+   a release, or a provenance design.
+
+## 8. EVIDENCE AND VERIFICATION
+
+- Green full pipelines: 45753765535 (`49f27b3`), 45750693378 (`6461bab`),
+  45748062334 (`34d054c`), 45742793962 (`82cf291`).
+- Settlement controls green inside `installation lifecycle`: 45726621377,
+  45727788440, 45731148939, 45742793962, and both `linux-manager-evidence` legs
+  of every run after them.
+- Socket activation and race controls green on Ubuntu 22.04 and 24.04:
+  45748062334, 45753765535 (`Evaluate fixed-user socket activation` step).
+- The pass proves post-intent settlement on the hosted path; it does not prove
+  the specific `ENOENT` transition, which no harness can force there.
+- Local reproduction of the newest control:
+  `cargo test -p agentswapper-linux-runtime installed_socket` (2 tests).
+
+## 9. KEY FILES AND ARTIFACTS
+
+- `HANDOVER.md` (this note), `AGENTS.md`, `CONTRIBUTING.md`.
+- `docs/linux-socket-policy.md`, `docs/linux-restart-recovery.md`,
+  `docs/linux-production-integration.md`, `docs/linux-managed-launch.md`,
+  `docs/linux-managed-terminal-relay.md`, `docs/release-candidates.md`.
+- `tools/check_linux_settlement.py` with `tools/test_linux_settlement.py`;
+  `tools/check_linux_socket_activation.py`; `tools/check_linux_manager_refusals.py`.
+- `crates/agentswapper-linux-runtime/src/installed_socket.rs` (retained inode,
+  pathname comparison, `ProtectedSocket`), `crates/agentswapper-core/src/store/`
+  (linux scope, activated journal), `crates/agentswapper-linux-install/src/`
+  (launch client, settlement adapter), `crates/agentswapper-linux-manager/src/`
+  (socket admission, journal, retirement).
+
+## 10. BLOCKERS AND UNTESTABLE CASES
+
+- No harness can produce a foreign `RetiredService` receipt at the adapter
+  boundary, nor a commit that fails after its own observation; the Store-level
+  versions exist, the adapter-level ones do not. A helper killed between intent
+  and settlement is likewise unforced.
+- The namespace-origin implementation review is blocked on a classifier refusal;
+  the audit must be re-scoped, not bypassed.
+- `/tmp` on the 2026-11-26 machine was 95% full with other sessions' scratch and
+  one concurrent relink failed once before succeeding; that is environmental, not
+  a code signal.
+
+## 11. RISKS AND WARNINGS
+
+- Do not implement restart recovery, a `RecoveredService`, or a schema-10 event
+  to close the remaining gap; the provenance design has not been reviewed.
+- Do not weaken a control to make it pass, and do not record a gate as closed
+  because a hosted job was absent or skipped.
+- Settlement must precede error propagation: only a failed observation or an
+  unlanded commit may leave a run unresolved, and the error must say which.
+- Inode checks alone cannot detect a pathname redirect; the path-to-inode
+  comparison and the kernel peer-credential check are both load bearing.
+- The production composition is unreleased and disabled for users; nothing in a
+  release artifact or user shell enables it yet.
+
+## 12. OPEN DECISIONS
+
+- Restart-recovery provenance: any design must be user-unwritable, held by
+  another identity, and bound to the specific run and launch. Not started.
+- Namespace-origin review: decide whether to re-scope it or leave the feature
+  gated; the refusal must not be resubmitted as-is.
+- Doctor wording for orphaned runs (attestation candidate, no automatic change)
+  is fixed by constraint rather than chosen per session.
+- Real-provider qualification stays deferred until the user requests it.
+
+## 13. SESSION LOG
+
+Chronological, oldest first, one section per session; each section describes the
+HEAD and run ids that existed then, so only `4. CURRENT STATE` is current.
+
+### Shutdown checkpoint: 2026-11-03
 
 The user requested a pause after this checkpoint for a system shutdown. Resume
 only when requested. The release-hardening goal is unfinished; this document is
 a resume point, not release approval.
 
-## Saved work
+#### Saved work
 
 - Work directly on `main`. All extra local and remote branches and temporary
   worktrees were removed at the user's request. Do not recreate them.
@@ -18,13 +233,13 @@ a resume point, not release approval.
   retirement of any activated guardian. Qualification barriers do not exist in
   default builds. This does not yet test pathname replacement during connection.
 - The fresh-entry alternative is preserved in
-  [linux-fresh-entry-design.md](linux-fresh-entry-design.md); it is a proposal,
+  [linux-fresh-entry-design.md](docs/linux-fresh-entry-design.md); it is a proposal,
   not an implemented topology. Production managed launch remains disabled for
   users and release: nothing enables it for a user's shell or in a release
   artifact, though the experimental `aswp managed-launch` CLI entry exists and
   hosted CI drives it end to end (see the 2026-11-25 section below).
 
-## Evidence and first action on resume
+#### Evidence and first action on resume
 
 1. Check [CI 41668603562](https://github.com/shahzadlone/agent-swapper/actions/runs/41668603562)
    for `a293c23`, and find the CI run for the final pushed `main` checkpoint
@@ -49,18 +264,18 @@ the original uncommitted drafts and the branch inventory are recoverable from
 Completed local build outputs are cleaned before pausing. Rebuild only for the
 next required check, retain only active caches, and clean them after use.
 
-## Next implementation work
+#### Next implementation work
 
 ~~Add adversarial endpoint-path replacement coverage, including cases where the
 retained inode itself remains unchanged.~~ Closed: the hosted bind-mount
 controls cover the resolution end to end, and an ordinary unit control covers
-the decision (`bffbecf`). See the [socket policy](linux-socket-policy.md).
+the decision (`bffbecf`). See the [socket policy](docs/linux-socket-policy.md).
 Then complete the production guardian/helper/shim and fresh CLI entry composition,
 real launch-plan/Store/terminal integration, installation/update/removal with
 active-generation preservation, and authenticated restart recovery. See
-[socket policy](linux-socket-policy.md),
-[production integration](linux-production-integration.md) and
-[release review](linux-release-review.md) for the current boundaries.
+[socket policy](docs/linux-socket-policy.md),
+[production integration](docs/linux-production-integration.md) and
+[release review](docs/linux-release-review.md) for the current boundaries.
 
 Other platform containment, provider privacy/resume/permission behavior, gents
 ownership and cross-engine replay, quota/fallback automation, and release
@@ -77,7 +292,7 @@ finished. Do not ask for credentials or run real-provider qualification now.
 Continue using conventional commits, Apache-2.0 and the existing AgentSwapper
 name/`aswp` command. Preserve the accepted README artwork and theme.
 
-# Resume session: 2026-11-20
+### Resume session: 2026-11-20
 
 Resumed autonomously after the 2026-11-03 shutdown. Progress since `a61b90f`,
 all on `main` with CI evidence where noted:
@@ -99,7 +314,7 @@ all on `main` with CI evidence where noted:
   socket with identical metadata; the retained inode and its metadata stay
   untouched. All four phases passed natively on both Ubuntu images in
   [44858871208](https://github.com/shahzadlone/agent-swapper/actions/runs/44858871208),
-  recorded in [socket policy](linux-socket-policy.md).
+  recorded in [socket policy](docs/linux-socket-policy.md).
 - `f785e68` landed the socket-race audit follow-up: stranded-impostor
   cleanup, instantaneous-mapping and deadline-ordering comments, and the
   structural byte-freedom and initial-namespace peer-credential notes.
@@ -134,9 +349,9 @@ isolation and not yet diagnosed. Watch CI.
 Next implementation work: address the journal-composition review findings,
 then the installer executor with install/upgrade/removal tests, then
 production helper entry composition. Do not enable production managed launch
-from any of this; gates live in [production integration](linux-production-integration.md).
+from any of this; gates live in [production integration](docs/linux-production-integration.md).
 
-# Session continuation: 2026-11-21
+### Session continuation: 2026-11-21
 
 - `38f4bbe` closed every finding from the two independent reviews of this
   session: install_plan post-rename rollback tracking, atomic non-replace
@@ -165,9 +380,9 @@ from any of this; gates live in [production integration](linux-production-integr
 Next implementation work: the three production helper images and their
 entry points, the installer executor and CLI/doctor surface, launch-plan/
 Store composition, and authenticated restart recovery. All enablement gates
-remain in [production integration](linux-production-integration.md).
+remain in [production integration](docs/linux-production-integration.md).
 
-# Session continuation: 2026-11-21 (second)
+### Session continuation: 2026-11-21 (second)
 
 - `e0970d6`..`c9218d6` added the `agentswapper-linux-install` executor crate
   and qualified it end to end on hosted systemd in
@@ -192,7 +407,7 @@ Next implementation work: the three production helper images and entry
 points, the CLI/doctor surface for install/verify/removal, launch-plan/Store
 composition, and authenticated restart recovery.
 
-# Session continuation: 2026-11-21 (third)
+### Session continuation: 2026-11-21 (third)
 
 - `ca3baff` ported the activation packet discipline to the runtime crate
   (`activation_packet`): one kernel credential per packet, exactly one
@@ -212,7 +427,7 @@ the now-shared runtime pieces (activation packets, target exit, fresh entry,
 launch envelope, admission transport), then the CLI/doctor surface, the
 launch-plan/Store composition and authenticated restart recovery.
 
-# Session continuation: 2026-11-21 (fourth)
+### Session continuation: 2026-11-21 (fourth)
 
 - `ca01d4f` added helper self-observation (`self_image`): after exec, a
   helper re-derives its own digest, ownership, mode, link count, mount
@@ -237,7 +452,7 @@ terminal relay, authenticated exit and retirement) built on the qualified
 runtime pieces, then the session-helper and exec-shim entries, the
 CLI/doctor surface, and authenticated restart recovery.
 
-# Session continuation: 2026-11-21 (fifth)
+### Session continuation: 2026-11-21 (fifth)
 
 - `1e62fb8` implemented the guardian's production activation service and the
   shared offer vocabulary: the systemd-activated guardian verifies the fixed
@@ -268,7 +483,7 @@ composition, authenticated target exit and scope retirement. The fixture
 machinery (journal_client, managed_terminal_relay, activated_terminal) is
 the qualified reference for every step.
 
-# Session continuation: 2026-11-21 (sixth)
+### Session continuation: 2026-11-21 (sixth)
 
 - `8106e0e`/`4310b66` framed the production launch protocol in the runtime
   crate: the launch gate, exec release, exec confirmation and authenticated
@@ -297,7 +512,7 @@ Next implementation work, in order:
    (`managed_terminal_relay` is the qualified reference), and the CLI/doctor
    surface.
 
-# Session continuation: 2026-11-21 (seventh)
+### Session continuation: 2026-11-21 (seventh)
 
 - `8106e0e`/`4310b66` framed the launch protocol (gate, exec release, exec
   event, authenticated exit report) and passed the full pipeline.
@@ -329,7 +544,7 @@ Next implementation work, in order:
    the qualified relay fixture.
 4. The session-helper role and the CLI/doctor surface.
 
-# Session continuation: 2026-11-22
+### Session continuation: 2026-11-22
 
 - `1e759bd` + fixes through `6d81de8` delivered the **held-exec launch
   end to end on hosted systemd**: the ordinary client sends `ASWPRUN1`, the
@@ -367,7 +582,7 @@ Next implementation work:
    launch subcommands beyond the disposable examples).
 4. Authenticated restart recovery.
 
-# Session continuation: 2026-11-22 (second)
+### Session continuation: 2026-11-22 (second)
 
 - `b22ec05`..`d2a773d` moved the launch client into the install crate's
   library (`client`) with the durable journal seam (`launch_client::Journal`
@@ -393,7 +608,7 @@ Next implementation work:
    fixture.
 3. The session-helper role and authenticated restart recovery.
 
-# Session continuation: 2026-11-22 (third)
+### Session continuation: 2026-11-22 (third)
 
 - `e66ad1d`..`2bc7837` added the terminal master backhaul and the bounded
   client-side relay: the guardian hands the PTY master to the client after
@@ -417,7 +632,7 @@ Next implementation work:
 2. The production Store adapter behind the `Journal` seam + CLI wiring.
 3. The session-helper role and authenticated restart recovery.
 
-# Session continuation: 2026-11-22 (fourth)
+### Session continuation: 2026-11-22 (fourth)
 
 - `66a5f59` added the relay's interactive essentials: when the client's
   outer terminal is a real tty the relay runs it in raw mode for the
@@ -436,7 +651,7 @@ Next implementation work:
 2. The production Store adapter behind the `Journal` seam + the CLI wiring.
 3. The session-helper role and authenticated restart recovery.
 
-## Session status summary (2026-11-22, end)
+#### Session status summary (2026-11-22, end)
 
 Qualified and integrated on main, each with full-pipeline evidence:
 - Endpoint authentication + adversarial pathname replacement races.
@@ -467,7 +682,7 @@ Open gates, in order, each needing its own focused session:
    profiles were deferred until all provider-free work is done — this is
    the trigger point for asking).
 
-# Session continuation: 2026-11-22 (fifth)
+### Session continuation: 2026-11-22 (fifth)
 
 - `bc51be2`..`f80ab01` qualified the **interactive launch through a real
   pty**: the hosted control gives the launch client a real outer pty as its
@@ -503,7 +718,7 @@ Next implementation work:
    session.)
 4. Authenticated restart recovery.
 
-## Store adapter readiness (independent review, 2026-11-22)
+#### Store adapter readiness (independent review, 2026-11-22)
 
 The demanded independent review of the `Journal` seam completed with the
 verdict: wireable after bounded FIX-FIRST items (all implemented in
@@ -531,7 +746,7 @@ references in the review:
   the append-only journal mean the unresolved intent is the durable state
   that blocks reuse until the separately qualified restart recovery.
 
-# Session continuation: 2026-11-22 (sixth)
+### Session continuation: 2026-11-22 (sixth)
 
 - `30b6b71` closed the review's standing schema gap: the LinuxScopeRetired
   event carries the nonce-bound authenticated target exit (pinned
@@ -569,7 +784,7 @@ Next implementation work:
    deferred disposable-profile request triggers once the provider-free
    gates above close).
 
-# Session continuation: 2026-11-23
+### Session continuation: 2026-11-23
 
 - `30b6b71` closed the review's standing schema gap (durable scoped-run
   target exit) — full pipeline passed.
@@ -599,7 +814,7 @@ Next implementation work:
 4. The real-provider cells (the deferred disposable-profile request
    triggers once the provider-free gates above close).
 
-# Session continuation: 2026-11-23 (second)
+### Session continuation: 2026-11-23 (second)
 
 - `41d998d`..`d65cfd0` qualified the **managed-launch composition on hosted
   systemd**: the lifecycle installs the real session-helper image in its
@@ -624,7 +839,7 @@ Next implementation work:
    triggers once the provider-free gates above close).
 4. The release-candidate packaging/signing gates.
 
-## Composition status (2026-11-23, end of run)
+#### Composition status (2026-11-23, end of run)
 
 The production composition now runs end to end on hosted systemd through
 the real CLI entry:
@@ -652,7 +867,7 @@ The remaining design slices, each needing its own focused session:
 4. **Release-candidate packaging/signing gates**: the candidate pipeline
    exists (unsigned, reproducibility-verified); the signing gate is open.
 
-## Final checkpoint (2026-11-23, end of run)
+#### Final checkpoint (2026-11-23, end of run)
 
 The managed-launch composition is fully qualified end-to-end on hosted
 systemd through the real CLI entry, on both Ubuntu images, with every
@@ -683,7 +898,7 @@ its pinned test fixtures need a careful, fresh pass).
 The next session should start with the production relay composition — the
 last provider-free gate before the real-provider work begins.
 
-# Session continuation: 2026-11-23 (third)
+### Session continuation: 2026-11-23 (third)
 
 - `bcd8f41` added the relay's suspension handling: in raw mode the suspend
   character arrives as a plain byte; the relay intercepts it, stops the
@@ -705,7 +920,7 @@ Next implementation work:
 4. The real-provider cells (the deferred disposable-profile request
    triggers once the provider-free gates above close).
 
-# Session continuation: 2026-11-24
+### Session continuation: 2026-11-24
 
 - `bc82390`..`7d4c5cf` included the Linux helper images in the candidate
   packaging and its reproducibility verification: the Linux candidate
@@ -734,7 +949,7 @@ Next implementation work:
 3. The real-provider cells (the deferred disposable-profile request
    triggers once the provider-free gates above close).
 
-# Session continuation: 2026-11-24 (second)
+### Session continuation: 2026-11-24 (second)
 
 - `60f469f` moved the journal dump out of the annotation budget (the
   per-line error annotations consumed the step's cap and hid the actual
@@ -753,14 +968,14 @@ Next implementation work:
 2. Authenticated restart recovery.
 3. The real-provider cells (the deferred disposable-profile request
    triggers once the provider-free gates above close).
-# Session continuation: 2026-11-25 (production job control)
+### Session continuation: 2026-11-25 (production job control)
 
 The qualified PTY job-control topology (the evaluation fixture's
 `activated_job_control.rs` / `activated_terminal.rs` evidence) is now
 ported into the production launch path. This section records the
 implemented topology, the evaluated deviations, and the evidence plan.
 
-## Production topology (supersedes the seventh session's shape)
+#### Production topology (supersedes the seventh session's shape)
 
 The seventh session recorded the shim "acquires the target session without
 inheriting a controlling terminal". That shape could not survive an outer
@@ -802,7 +1017,7 @@ the outer shell's `fg` returns the foreground it re-enters raw and sends
 a 32-byte RESUME grant; the guardian accepts exactly one authorized
 continued, re-grants the inner foreground and resumes the target.
 
-## Deviations from the qualified fixture (evaluated, deliberate)
+#### Deviations from the qualified fixture (evaluated, deliberate)
 
 - Literal versioned frames instead of the fixture's JSON records:
   STOP notice 42 bytes, resume grant 32 bytes (it must fit the control
@@ -819,7 +1034,7 @@ continued, re-grants the inner foreground and resumes the target.
   channel's interactive evidence moves into the rewritten
   `tools/check_linux_launch_pty.py` scenarios.
 
-## Hosted evidence plan (CI wiring included)
+#### Hosted evidence plan (CI wiring included)
 
 `tools/check_linux_launch_pty.py` is rewritten around the production
 shape: an anchoring session-leader process (a fresh fork, so `setsid`
@@ -858,7 +1073,7 @@ including the new harness-less fresh-process regression, clippy and fmt
 (`setpriv --inh-caps=-all` prefix required locally; the inherited CapInh
 bit defeats `scope_observation` identically at clean HEAD).
 
-## Re-review round (all six findings incorporated)
+#### Re-review round (all six findings incorporated)
 
 The post-restructure audit re-review rated CHANGES-REQUIRED; every
 finding is now addressed in code:
@@ -951,7 +1166,7 @@ recovery authority):
 3. The real-provider cells (the deferred disposable-profile request
    triggers once the provider-free gates above close).
 
-## Installation lifecycle evidence (2026-11-25)
+#### Installation lifecycle evidence (2026-11-25)
 
 The "Exercise the installation lifecycle end to end" step is green on
 both ubuntu-22.04 and ubuntu-24.04 manager-evidence runners in run
@@ -1033,7 +1248,7 @@ drain on a shim refusal and the `guardian:` narration lines in
 checkpoint boundary (workspace target plus the evaluation target);
 recovery reported in the handoff note.
 
-## Restart-recovery groundwork review (2026-11-25, second pass)
+#### Restart-recovery groundwork review (2026-11-25, second pass)
 
 The design survey for authenticated restart recovery (independent, read
 only: every claim below carries a file:line in the survey record) found
@@ -1148,109 +1363,33 @@ only way to clear an orphan, and stays attested rather than proved.
 `docs/linux-restart-recovery.md` records the argument, the corrected crash
 windows, and the facts a future design must start from.
 
-# Session continuation: 2026-11-26 (settlement accepted, handoff)
+### Session continuation: 2026-11-26 (settlement accepted, endpoint-path gate closed)
 
-Read this section first, then the project `AGENTS.md`. Work directly on
-`main`; no branch and no worktree is needed, and none exists. Everything
-required to resume lives in git and in hosted CI, so this transfers to another
-machine. Nothing on this machine is authoritative: the workspace target was
-cleaned (see "Local environment" below) and no local artifact is evidence.
+Durable settlement was accepted by the fourth review round (`audit-sol62`) and
+its hosted control stayed green in every run after `9db2c94`. Three documentation
+corrections landed (`9db2c94`, `00030a1`, `82cf291`) and the restart-recovery
+work was closed by decision rather than code (`docs/linux-restart-recovery.md`).
 
-## State
+The endpoint-path replacement gate was then closed from both ends. The hosted
+half already existed: `socket_connection_races` covers the endpoint pathname
+with a root bind-mounted live impostor while the retained inode and its metadata
+stay untouched, and the `pinned`, `replaced`, `validated` and `connected` phases
+run inside `Evaluate fixed-user socket activation` on both Ubuntu images. The
+missing half was ordinary test coverage, so `bffbecf` split
+`ProtectedSocket::require_names` into an explicit decision and added
+`refuses_a_pathname_redirected_under_untouched_inode`: the retained observation
+still passes after an ancestor directory is renamed and recreated with an
+impostor, only the path-to-inode comparison refuses. The socket policy page
+records which half proves what.
 
-`main` is at `bffbecf`. The full hosted pipeline is green on it and on the
-three commits before it. The Linux managed-launch composition
-is qualified end to end on hosted Ubuntu 22.04 and 24.04 through the
-experimental `aswp managed-launch` entry, and durable run settlement is
-accepted by independent review - see "Restart-recovery groundwork review"
-above for the four rounds and their findings.
+`HANDOVER.md` then replaced `docs/continuation.md` and this note was restructured
+into the numbered handover sections; the earlier log sections below are unchanged
+apart from heading depth and link rebasing from `docs/` to the repository root.
+`49f27b3` records what a fresh checkout needs (toolchain from
+`rust-toolchain.toml`, the `setpriv` prefix is local convention, hosted-only
+fixtures need root and systemd) and is green in run 45753765535.
 
-Evidence recorded for the settlement gate:
-
-- `45726621377` (`725de95`) and `45727788440` (`9db2c94`): the
-  `installation lifecycle` step ran `tools/check_linux_settlement.py` and
-  passed, which is what qualifies post-intent settlement on the hosted path.
-- `45742793962` (`82cf291`): both `linux-manager-evidence` legs green,
-  including the `Evaluate fixed-user socket activation` step, which runs the
-  four connection-race controls on both images.
-- `45742793962` also ran the `installation lifecycle` step green on both
-  `linux-manager-evidence` legs after the settlement control was wired.
-- `45748062334` (`34d054c`): the whole pipeline green on the handoff commit,
-  18/18 jobs, both manager legs, including the new unit control for a pathname
-  redirected under an untouched inode. Any later docs-only commit carries no
-  code change; check its own run before citing the tree.
-
-Settlement invariants worth knowing before touching that code: the intent and
-its scope bind atomically (`Store::begin_linux_run`); every post-intent failure
-settles (drop the socket, observe retirement, `audit_exit(..., None, ...)`,
-propagate the relay error); `Journal::retry_audit` accepts no new receipt or
-exit; the adapter retains `(PendingLinuxScope, RetiredService,
-Option<TargetExit>)`, is bound to one invocation, derives that invocation from
-the bound service identity, refuses a foreign receipt before consuming the
-pending authority, refuses a second intent, and answers `Ok(false)` when
-already resolved. The two cases with no harness are recorded in
-`docs/linux-restart-recovery.md`: a receipt belonging to another association
-(not constructible outside a live manager) and a commit that fails after its
-observation. The adapter-level controls for both need a hosted fixture that
-drives `BoundService` and the adapter together; the Store-level versions
-already exist in `crates/agentswapper-core/src/store/linux_activated_journal_tests.rs`.
-
-## What is open
-
-1. Production helper installation and the real launcher composition
-   ([socket policy](linux-socket-policy.md),
-   [production integration](linux-production-integration.md)). This is the
-   remaining Linux work that is not a credentials or release gate.
-2. The namespace-origin implementation's independent review, which returned a
-   classifier refusal without a usable audit. It is not approval, and it must
-   not be resubmitted to bypass the refusal.
-3. Real-provider cells (14 deferred). The user asked to defer requesting
-   disposable profiles until the provider-free work is finished; do not ask for
-   credentials or run provider qualification unprompted.
-4. Windows, macOS containment; gents runtime ownership and cross-engine replay;
-   quota/fallback; release packaging, signing and notarization
-   ([release candidates](release-candidates.md)).
-5. Restart recovery stays unimplemented **by decision**. `aswp recover RUN
-   --confirm-stopped` records operator attestation and proves nothing. Any
-   provenance design must be user-unwritable, held by another identity, bound
-   to the specific run and launch, and pass its own review. Doctor must call
-   such a run a candidate for attestation and change nothing.
-
-## How to verify a change here
-
-- Local gates need only a Linux box, rustup and python3: the toolchain comes
-  from `rust-toolchain.toml`, so a plain `cargo` is equivalent. The
-  `setpriv --inh-caps=-all` prefix in the commands below is a local hardening
-  convention, not a project requirement. The hosted-only fixtures additionally
-  need root, systemd and the manager-evidence build.
-- Local gates: `setpriv --inh-caps=-all cargo +1.98.0 fmt --all --check`,
-  `... clippy --locked --workspace --all-targets -- -D warnings`,
-  `... test --locked --workspace`, plus
-  `python3 -m unittest discover -s tools -p test_*.py` for the tool controls.
-  The workspace forbids unsafe code and denies clippy warnings; test modules
-  carry `#![allow(clippy::unwrap_used)]` and production code must not unwrap.
-  Most of the 43 hosted-only tests need the activation fixture and stay
-  ignored locally.
-- Hosted evidence: unauthenticated GitHub API only
-  (`/repos/shahzadlone/agent-swapper/actions/runs`, and `.../runs/<id>/jobs`
-  for per-step conclusions). Raw logs return 403. Record run ids next to the
-  claim they support, as the paragraphs above do.
-- Review: dispatch `audit-sol62` (read-only) for settlement, socket and
-  identity work. Sub-agents never commit or push; the dispatcher commits.
-  DeepSeek-backed agents often return 503 and `audit-fable` is out of credits.
-- A hosted control that cannot pass for the wrong reason is the norm to aim
-  for: assert the exact refusal status and diagnostic, the exact journal delta,
-  the absent observation, and reuse afterwards. Never add a sleeping wait to
-  observe an ordering; withdraw the claim instead.
-
-## Local environment
-
-The workspace target directory was cleaned at the end of this session
-(`cargo clean`, 9.6 GiB reclaimed), as `AGENTS.md` requires at checkpoints, so
-the first build is cold. `tools/linux-manager-evaluation/target` was already
-absent; recreate it only for the socket/manager controls. `/tmp` on this
-machine is at 95% with ~900 MiB free, mostly other sessions' probe and harness
-directories from 2026-11-25; a concurrent relink failed once under that
-pressure and succeeded on retry. If a link step fails without a clear reason,
-re-run before investigating the code, and do not delete another session's
-scratch to recover space.
+The workspace target was cleaned at the end of the session (4.1 GiB, after
+9.6 GiB earlier), `/tmp` was 95% full with other sessions' scratch on that
+machine, and a concurrent relink failed once before succeeding - environmental,
+not a code signal.
